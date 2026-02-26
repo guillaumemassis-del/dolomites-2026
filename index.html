@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Massis · Dolomites & Istrie · Été 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&family=Caveat:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{background:#FAF8F5;color:#1A1A1A;font-family:'Inter',sans-serif;overflow-x:hidden;}
+:root{
+  --green-deep:#1B3A2D;
+  --green-mid:#2D5A45;
+  --stone:#B5A08A;
+  --stone-light:#EDE8E0;
+  --enrosadira:#E07A5F;
+  --gold:#C9A84C;
+  --sea:#0096C7;
+  --sea-light:#90E0EF;
+  --cream:#FAF8F5;
+  --dark:#1A1A1A;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:#FAF8F5;}
+::-webkit-scrollbar-thumb{background:var(--stone);border-radius:3px;}
+
+/* ── NAVIGATION ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 3rem;
+  transition:background 0.4s ease, padding 0.4s ease, box-shadow 0.4s ease;
+}
+nav.scrolled{
+  background:rgba(27,58,45,0.97);
+  backdrop-filter:blur(12px);
+  padding:0.8rem 3rem;
+  box-shadow:0 2px 20px rgba(0,0,0,0.15);
+}
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem;font-weight:600;
+  color:#fff;letter-spacing:0.05em;
+  text-decoration:none;
+}
+.nav-logo span{color:var(--gold);}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{
+  color:rgba(255,255,255,0.9);
+  text-decoration:none;
+  font-size:0.78rem;font-weight:500;
+  letter-spacing:0.08em;text-transform:uppercase;
+  transition:color 0.3s;
+  position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-3px;left:0;right:0;
+  height:1px;background:var(--gold);
+  transform:scaleX(0);transition:transform 0.3s;
+}
+.nav-links a:hover{color:#fff;}
+.nav-links a:hover::after{transform:scaleX(1);}
+
+/* ── HERO ── */
+#hero{
+  height:100vh;min-height:700px;
+  position:relative;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  transform:scale(1.05);
+  transition:transform 8s ease;
+}
+#hero:hover .hero-bg{transform:scale(1);}
+.hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(170deg,rgba(27,58,45,0.55) 0%,rgba(0,0,0,0.45) 50%,rgba(27,58,45,0.7) 100%);
+}
+.hero-content{
+  position:relative;z-index:2;
+  text-align:center;color:#fff;
+  padding:2rem;
+  animation:heroFadeIn 1.2s ease forwards;
+}
+@keyframes heroFadeIn{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.hero-eyebrow{
+  font-family:'Caveat',cursive;
+  font-size:1.3rem;color:var(--gold);
+  letter-spacing:0.05em;margin-bottom:1rem;
+  opacity:0.9;
+}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3rem,7vw,5.5rem);
+  font-weight:300;line-height:1.1;
+  letter-spacing:0.02em;margin-bottom:1.2rem;
+}
+.hero-title em{font-style:italic;color:var(--stone-light);}
+.hero-subtitle{
+  font-size:1.05rem;font-weight:300;
+  color:rgba(255,255,255,0.85);
+  letter-spacing:0.1em;text-transform:uppercase;
+  margin-bottom:2rem;
+}
+.hero-dates{
+  font-family:'Caveat',cursive;
+  font-size:1.6rem;color:var(--gold);
+  margin-bottom:2.5rem;
+}
+.hero-family{
+  font-family:'Caveat',cursive;
+  font-size:1.1rem;color:rgba(255,255,255,0.75);
+  letter-spacing:0.15em;
+}
+.hero-scroll{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+  color:rgba(255,255,255,0.6);font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;
+  animation:bounce 2s infinite;
+}
+.hero-scroll svg{width:24px;height:24px;stroke:rgba(255,255,255,0.6);}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(8px);}}
+
+/* ── SECTIONS COMMON ── */
+section{padding:6rem 0;}
+.container{max-width:1200px;margin:0 auto;padding:0 2rem;}
+.section-label{
+  font-size:0.7rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--stone);margin-bottom:0.75rem;display:block;
+}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,4vw,3rem);font-weight:400;
+  color:var(--green-deep);line-height:1.2;margin-bottom:1.5rem;
+}
+.section-title em{font-style:italic;color:var(--enrosadira);}
+.section-intro{
+  font-size:1.05rem;font-weight:300;line-height:1.8;
+  color:#444;max-width:65ch;
+}
+
+/* ── FADE-IN ANIMATION ── */
+.fade-in{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.fade-in.visible{opacity:1;transform:none;}
+
+/* ── LE VOYAGE ── */
+#voyage{background:var(--cream);}
+.voyage-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;margin-top:3rem;}
+.voyage-text p{font-size:1rem;line-height:1.9;color:#444;margin-bottom:1.2rem;}
+.voyage-text p strong{color:var(--green-deep);font-weight:500;}
+.voyage-quote{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem;font-style:italic;font-weight:300;
+  color:var(--green-mid);line-height:1.5;
+  border-left:3px solid var(--enrosadira);
+  padding-left:1.5rem;margin:2rem 0;
+}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.stat-card{
+  background:#fff;border-radius:16px;
+  padding:1.8rem 1.5rem;
+  border:1px solid var(--stone-light);
+  transition:transform 0.3s,box-shadow 0.3s;
+}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(27,58,45,0.1);}
+.stat-number{
+  font-family:'Cormorant Garamond',serif;
+  font-size:3rem;font-weight:300;
+  color:var(--green-deep);line-height:1;
+  margin-bottom:0.4rem;
+}
+.stat-label{font-size:0.78rem;color:var(--stone);letter-spacing:0.08em;text-transform:uppercase;}
+.stat-desc{font-size:0.9rem;color:#666;margin-top:0.3rem;}
+.enrosadira-box{
+  background:linear-gradient(135deg,var(--enrosadira),#c4614a);
+  border-radius:16px;padding:2rem;color:#fff;margin-top:1rem;
+  grid-column:1/-1;
+}
+.enrosadira-box h4{
+  font-family:'Caveat',cursive;font-size:1.4rem;
+  margin-bottom:0.6rem;letter-spacing:0.03em;
+}
+.enrosadira-box p{font-size:0.9rem;line-height:1.7;opacity:0.92;}
+
+/* ── MAP ── */
+#carte{background:var(--green-deep);padding:5rem 0;}
+#carte .section-label{color:var(--stone);}
+#carte .section-title{color:#fff;}
+.map-layout{display:grid;grid-template-columns:1fr 380px;gap:3rem;margin-top:3rem;align-items:start;}
+#map{height:550px;border-radius:20px;overflow:hidden;border:2px solid rgba(255,255,255,0.1);}
+.map-legend{color:#fff;}
+.map-legend h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem;font-weight:400;margin-bottom:1.5rem;
+  color:var(--stone-light);
+}
+.route-item{
+  display:flex;align-items:flex-start;gap:1rem;
+  padding:1.2rem;background:rgba(255,255,255,0.06);
+  border-radius:12px;margin-bottom:0.8rem;
+  border:1px solid rgba(255,255,255,0.08);
+  transition:background 0.3s;
+}
+.route-item:hover{background:rgba(255,255,255,0.1);}
+.route-dot{
+  width:14px;height:14px;border-radius:50%;
+  flex-shrink:0;margin-top:3px;
+}
+.route-info strong{display:block;font-size:0.95rem;font-weight:500;margin-bottom:0.2rem;}
+.route-info span{font-size:0.8rem;color:rgba(255,255,255,0.6);}
+.route-arrow{
+  text-align:center;color:var(--stone);
+  font-size:0.8rem;padding:0.4rem;
+}
+
+/* ── 3 ACTES ── */
+#actes{background:#fff;padding:6rem 0;}
+.actes-intro{text-align:center;margin-bottom:4rem;}
+.actes-intro .section-title{margin-bottom:0.75rem;}
+.acte-card{
+  display:grid;grid-template-columns:1fr 1fr;
+  border-radius:24px;overflow:hidden;
+  box-shadow:0 8px 40px rgba(0,0,0,0.1);
+  margin-bottom:4rem;
+  min-height:420px;
+}
+.acte-card.reverse{direction:rtl;}
+.acte-card.reverse > *{direction:ltr;}
+.acte-img{
+  background-size:cover;background-position:center;
+  position:relative;overflow:hidden;
+}
+.acte-img::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to right,rgba(0,0,0,0.15),transparent);
+}
+.acte-card.reverse .acte-img::after{
+  background:linear-gradient(to left,rgba(0,0,0,0.15),transparent);
+}
+.acte-body{
+  padding:3.5rem;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.acte-number{
+  font-family:'Caveat',cursive;font-size:1rem;
+  color:var(--stone);letter-spacing:0.05em;
+  margin-bottom:0.5rem;
+}
+.acte-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.2rem;font-weight:400;
+  color:var(--green-deep);line-height:1.2;
+  margin-bottom:0.5rem;
+}
+.acte-dates{
+  font-family:'Caveat',cursive;font-size:1.1rem;
+  color:var(--enrosadira);margin-bottom:1rem;
+}
+.acte-nights{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:var(--stone-light);border-radius:20px;
+  padding:0.3rem 0.9rem;font-size:0.8rem;color:var(--green-deep);
+  font-weight:500;margin-bottom:1.3rem;
+}
+.acte-spirit{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.05rem;font-style:italic;
+  color:#666;line-height:1.7;margin-bottom:1.3rem;
+}
+.acte-activities{list-style:none;display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.3rem;}
+.acte-activities li{
+  background:var(--green-deep);color:#fff;
+  border-radius:20px;padding:0.3rem 0.9rem;
+  font-size:0.75rem;font-weight:500;letter-spacing:0.04em;
+}
+.acte-accommodation{
+  font-size:0.85rem;color:var(--stone);
+  border-top:1px solid var(--stone-light);
+  padding-top:1rem;
+}
+.acte-accommodation strong{color:var(--green-deep);}
+
+/* ── PROGRAMME ── */
+#programme{background:var(--cream);}
+.programme-header{margin-bottom:3rem;}
+.accordion-item{
+  background:#fff;border-radius:16px;
+  margin-bottom:1rem;overflow:hidden;
+  box-shadow:0 2px 12px rgba(0,0,0,0.05);
+  border:1px solid var(--stone-light);
+  transition:box-shadow 0.3s;
+}
+.accordion-item:hover{box-shadow:0 4px 20px rgba(0,0,0,0.1);}
+.accordion-btn{
+  width:100%;display:flex;align-items:center;gap:1.5rem;
+  padding:1.3rem 1.5rem;background:none;border:none;cursor:pointer;
+  text-align:left;transition:background 0.3s;
+}
+.accordion-btn:hover{background:rgba(27,58,45,0.03);}
+.accordion-btn.active{background:rgba(27,58,45,0.05);}
+.acc-day-badge{
+  flex-shrink:0;
+  width:54px;height:54px;border-radius:12px;
+  background:var(--green-deep);color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;
+  font-weight:500;
+}
+.acc-day-badge strong{font-size:1.3rem;font-weight:300;font-family:'Cormorant Garamond',serif;line-height:1;}
+.acc-info{flex:1;}
+.acc-info h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.25rem;font-weight:500;color:var(--green-deep);
+}
+.acc-info span{font-size:0.8rem;color:var(--stone);}
+.acc-chevron{
+  width:24px;height:24px;stroke:var(--stone);
+  transition:transform 0.3s;flex-shrink:0;
+}
+.accordion-btn.active .acc-chevron{transform:rotate(180deg);}
+.accordion-content{
+  max-height:0;overflow:hidden;
+  transition:max-height 0.5s ease;
+}
+.accordion-inner{padding:0 1.5rem 1.5rem;}
+.acc-desc{
+  font-size:0.95rem;line-height:1.8;color:#444;
+  margin-bottom:1.2rem;
+}
+.acc-highlight{
+  display:flex;align-items:flex-start;gap:0.75rem;
+  background:var(--stone-light);border-radius:12px;
+  padding:1rem;margin-bottom:0.8rem;font-size:0.9rem;color:#444;
+}
+.acc-highlight .icon{font-size:1.2rem;flex-shrink:0;}
+.acc-bird{
+  background:linear-gradient(135deg,#1B3A2D 0%,#2D5A45 100%);
+  border-radius:12px;padding:1.1rem 1.3rem;color:#fff;
+}
+.acc-bird h4{
+  font-family:'Caveat',cursive;font-size:1rem;
+  color:var(--gold);margin-bottom:0.5rem;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.acc-bird p{font-size:0.85rem;line-height:1.7;color:rgba(255,255,255,0.85);}
+.acc-bird em{font-style:italic;color:var(--gold);opacity:0.9;}
+
+/* ── HEBERGEMENTS ── */
+#hebergements{background:#fff;}
+.tabs{display:flex;gap:0.5rem;margin-bottom:2.5rem;border-bottom:2px solid var(--stone-light);}
+.tab-btn{
+  background:none;border:none;cursor:pointer;
+  padding:0.8rem 1.5rem;
+  font-family:'Inter',sans-serif;font-size:0.85rem;font-weight:500;
+  color:var(--stone);letter-spacing:0.05em;text-transform:uppercase;
+  border-bottom:2px solid transparent;margin-bottom:-2px;
+  transition:color 0.3s,border-color 0.3s;
+}
+.tab-btn:hover{color:var(--green-deep);}
+.tab-btn.active{color:var(--green-deep);border-bottom-color:var(--green-deep);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.lodging-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.lodging-card{
+  border-radius:20px;overflow:hidden;
+  border:1px solid var(--stone-light);
+  transition:transform 0.3s,box-shadow 0.3s;
+  position:relative;background:#fff;
+}
+.lodging-card:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(0,0,0,0.1);}
+.lodging-card.featured{border:2px solid var(--gold);}
+.coup-de-coeur{
+  position:absolute;top:1rem;right:1rem;
+  background:var(--gold);color:#fff;
+  border-radius:20px;padding:0.3rem 0.8rem;
+  font-size:0.7rem;font-weight:500;letter-spacing:0.05em;
+  text-transform:uppercase;z-index:2;
+}
+.lodging-img{
+  height:180px;background-size:cover;background-position:center;
+}
+.lodging-body{padding:1.5rem;}
+.lodging-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;font-weight:500;color:var(--green-deep);
+  margin-bottom:0.25rem;
+}
+.lodging-loc{font-size:0.8rem;color:var(--stone);margin-bottom:0.75rem;}
+.lodging-price{
+  font-size:1.4rem;font-weight:300;
+  font-family:'Cormorant Garamond',serif;
+  color:var(--green-mid);margin-bottom:0.75rem;
+}
+.lodging-price span{font-size:0.8rem;color:var(--stone);}
+.lodging-amenities{display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.9rem;}
+.amenity{
+  background:var(--stone-light);border-radius:20px;
+  padding:0.25rem 0.7rem;font-size:0.75rem;color:#555;
+}
+.lodging-desc{font-size:0.85rem;line-height:1.6;color:#666;}
+
+/* ── LA TABLE ── */
+#table{background:var(--cream);}
+.resto-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+.resto-card{
+  background:#fff;border-radius:20px;
+  padding:1.8rem;
+  border:1px solid var(--stone-light);
+  transition:transform 0.3s,box-shadow 0.3s;
+}
+.resto-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,0.08);}
+.resto-category{
+  font-size:0.65rem;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--stone);margin-bottom:0.75rem;display:block;
+}
+.resto-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem;font-weight:500;color:var(--green-deep);
+  margin-bottom:0.25rem;
+}
+.resto-loc{font-size:0.82rem;color:var(--stone);margin-bottom:0.9rem;}
+.resto-dish{
+  font-size:0.88rem;color:#555;line-height:1.6;margin-bottom:0.9rem;
+}
+.resto-dish strong{color:var(--green-deep);}
+.resto-footer{
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--stone-light);padding-top:0.9rem;
+}
+.resto-price{font-size:0.85rem;color:var(--green-mid);font-weight:500;}
+.resto-resa{
+  font-size:0.75rem;color:#999;
+  display:flex;align-items:center;gap:0.3rem;
+}
+
+/* SINNER CARD */
+.sinner-card{
+  background:linear-gradient(135deg,#1B3A2D 0%,#152e22 100%);
+  border-radius:24px;padding:3rem;color:#fff;
+  position:relative;overflow:hidden;margin-bottom:2rem;
+  border:1px solid rgba(201,168,76,0.3);
+}
+.sinner-card::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:250px;height:250px;border-radius:50%;
+  background:rgba(201,168,76,0.06);
+}
+.sinner-card::after{
+  content:'';position:absolute;bottom:-40px;left:-40px;
+  width:180px;height:180px;border-radius:50%;
+  background:rgba(201,168,76,0.04);
+}
+.sinner-eyebrow{
+  font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1rem;display:block;
+}
+.sinner-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.5rem;font-weight:400;line-height:1.2;
+  margin-bottom:0.5rem;
+}
+.sinner-subtitle{
+  font-family:'Caveat',cursive;font-size:1.3rem;
+  color:var(--gold);margin-bottom:1.5rem;
+}
+.sinner-body{
+  display:grid;grid-template-columns:1fr 1fr;gap:3rem;
+  align-items:start;position:relative;z-index:1;
+}
+.sinner-desc{font-size:0.95rem;line-height:1.8;color:rgba(255,255,255,0.85);}
+.sinner-desc p{margin-bottom:1rem;}
+.sinner-facts{display:flex;flex-direction:column;gap:0.8rem;}
+.sinner-fact{
+  background:rgba(255,255,255,0.07);border-radius:12px;
+  padding:1rem 1.2rem;border:1px solid rgba(255,255,255,0.08);
+}
+.sinner-fact .label{font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:0.3rem;}
+.sinner-fact .value{font-size:0.9rem;color:rgba(255,255,255,0.9);}
+
+/* ── POUR CHAQUE MASSIS ── */
+#pour-chacun{background:#fff;}
+.family-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2rem;}
+.family-card{
+  border-radius:20px;overflow:hidden;
+  border:1px solid var(--stone-light);
+  transition:transform 0.3s,box-shadow 0.3s;
+}
+.family-card:hover{transform:translateY(-6px);box-shadow:0 20px 48px rgba(0,0,0,0.1);}
+.family-header{
+  padding:2rem 1.5rem 1.5rem;
+  text-align:center;
+}
+.family-emoji{font-size:2.2rem;margin-bottom:0.75rem;display:block;}
+.family-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem;font-weight:500;color:#fff;margin-bottom:0.25rem;
+}
+.family-role{font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.7);}
+.family-body{padding:1.5rem;}
+.family-body ul{list-style:none;display:flex;flex-direction:column;gap:0.6rem;}
+.family-body ul li{
+  font-size:0.82rem;line-height:1.5;color:#555;
+  display:flex;align-items:flex-start;gap:0.5rem;
+}
+.family-body ul li::before{content:'→';color:var(--stone);flex-shrink:0;font-size:0.9rem;}
+
+/* bird list */
+.bird-list{margin-top:0.8rem;}
+.bird-item{
+  display:flex;align-items:flex-start;gap:0.6rem;
+  padding:0.5rem;border-radius:8px;font-size:0.78rem;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.bird-item:last-child{border-bottom:none;}
+.bird-num{
+  background:rgba(201,168,76,0.2);color:var(--gold);
+  border-radius:4px;padding:0.1rem 0.4rem;font-size:0.7rem;
+  font-weight:600;flex-shrink:0;
+}
+.bird-names{color:rgba(255,255,255,0.85);}
+.bird-names em{display:block;font-size:0.72rem;color:rgba(255,255,255,0.5);font-style:italic;}
+
+/* Gustave card special */
+.gustave-card{grid-column:span 2;}
+.gustave-card .family-body{
+  background:linear-gradient(135deg,#1B3A2D,#152e22);
+  padding:1.5rem;
+}
+.gustave-card .family-body ul li{color:rgba(255,255,255,0.8);}
+.gustave-card .family-body ul li::before{color:var(--gold);}
+
+/* ── BUDGET ── */
+#budget{background:var(--green-deep);}
+#budget .section-label{color:var(--stone);}
+#budget .section-title{color:#fff;}
+.budget-layout{display:grid;grid-template-columns:1fr 380px;gap:4rem;margin-top:3rem;align-items:start;}
+.budget-table{width:100%;border-collapse:collapse;}
+.budget-table th{
+  text-align:left;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--stone);padding:0 1rem 0.8rem;font-weight:500;
+}
+.budget-table td{
+  padding:1rem;font-size:0.9rem;
+  border-top:1px solid rgba(255,255,255,0.07);
+  color:rgba(255,255,255,0.85);vertical-align:top;
+}
+.budget-table tr:hover td{background:rgba(255,255,255,0.03);}
+.budget-cat{font-weight:500;color:#fff;}
+.budget-sub{font-size:0.78rem;color:rgba(255,255,255,0.5);margin-top:0.2rem;}
+.budget-range{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.2rem;font-weight:400;color:var(--gold);
+  white-space:nowrap;
+}
+.budget-total-row td{
+  border-top:2px solid rgba(201,168,76,0.4);
+  padding-top:1.2rem;
+}
+.budget-sidebar{color:#fff;}
+.budget-total-card{
+  background:rgba(255,255,255,0.07);border-radius:20px;
+  padding:2rem;border:1px solid rgba(201,168,76,0.2);
+  margin-bottom:1.5rem;text-align:center;
+}
+.budget-total-card .big{
+  font-family:'Cormorant Garamond',serif;
+  font-size:3.5rem;font-weight:300;color:var(--gold);
+  line-height:1;margin-bottom:0.3rem;
+}
+.budget-total-card .sub{font-size:0.8rem;color:rgba(255,255,255,0.6);margin-bottom:1rem;}
+.budget-ppjour{font-size:0.85rem;color:rgba(255,255,255,0.7);}
+.budget-note{
+  background:rgba(224,122,95,0.15);border-radius:16px;
+  padding:1.5rem;border:1px solid rgba(224,122,95,0.2);
+}
+.budget-note h4{
+  font-family:'Caveat',cursive;font-size:1.1rem;
+  color:var(--enrosadira);margin-bottom:0.6rem;
+}
+.budget-note p{font-size:0.85rem;line-height:1.7;color:rgba(255,255,255,0.75);}
+
+/* ── FOOTER ── */
+footer{
+  background:#111;color:rgba(255,255,255,0.5);
+  padding:3rem 0;text-align:center;
+}
+.footer-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.6rem;font-weight:400;color:#fff;
+  margin-bottom:0.5rem;
+}
+.footer-dates{font-family:'Caveat',cursive;font-size:1rem;color:var(--gold);margin-bottom:1rem;}
+.footer-heart{font-size:0.85rem;}
+.footer-heart span{color:var(--enrosadira);}
+
+/* ── LEAFLET CUSTOM ── */
+.leaflet-popup-content-wrapper{border-radius:12px!important;box-shadow:0 8px 24px rgba(0,0,0,0.15)!important;}
+.leaflet-popup-content{font-family:'Inter',sans-serif;font-size:0.85rem;}
+.popup-dest{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:500;color:var(--green-deep);margin-bottom:0.3rem;}
+.popup-dates{font-size:0.78rem;color:var(--stone);}
+.popup-nights{font-weight:500;color:var(--green-mid);}
+
+/* ── PHOTOS FAMILLE ── */
+#photos-famille{background:#0D0D0D;padding:5rem 0;}
+.photos-header{text-align:center;margin-bottom:2.5rem;}
+.photos-eyebrow{display:block;font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--stone);margin-bottom:0.8rem;}
+.photos-title{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;color:#fff;line-height:1.1;}
+.photos-title em{font-style:italic;color:var(--enrosadira);}
+.photos-grid{
+  display:grid;
+  grid-template-columns:1.35fr 0.82fr 0.82fr;
+  grid-template-rows:290px 230px;
+  gap:5px;
+  max-width:1080px;margin:0 auto 2rem;
+  padding:0 2rem;
+}
+.photo-frame{overflow:hidden;position:relative;cursor:pointer;}
+.photo-frame:nth-child(1){grid-column:1;grid-row:1/3;}
+.photo-frame:nth-child(4){grid-column:2/4;grid-row:2;}
+.photo-frame img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:sepia(0.18) contrast(1.08) brightness(0.88);
+  transition:filter 0.6s ease,transform 0.6s ease;
+}
+.photo-frame:hover img{filter:sepia(0) contrast(1.05) brightness(1);transform:scale(1.04);}
+.photos-quote{
+  text-align:center;font-family:'Caveat',cursive;
+  font-size:1.35rem;color:rgba(255,255,255,0.45);
+  padding:0 2rem;
+}
+
+/* ── SINNER STANDALONE ── */
+#sinner-moment{background:var(--green-deep);overflow:hidden;padding:0;}
+.sinner-standalone{
+  display:grid;grid-template-columns:1fr 1fr;
+  min-height:580px;
+}
+.sinner-visual{
+  position:relative;overflow:hidden;
+  background:url('https://images.unsplash.com/photo-1502209524164-acea936639a2?auto=format&fit=crop&w=900&q=80') center/cover;
+}
+.sinner-visual::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to right,rgba(27,58,45,0) 40%,var(--green-deep) 95%);
+}
+.sinner-visual-label{
+  position:absolute;bottom:2rem;left:2rem;z-index:2;
+  font-family:'Caveat',cursive;font-size:1.1rem;
+  color:rgba(255,255,255,0.7);
+  background:rgba(0,0,0,0.35);
+  padding:0.4rem 0.8rem;border-radius:4px;
+  backdrop-filter:blur(4px);
+}
+.sinner-content{
+  padding:4rem 3.5rem 4rem 2.5rem;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.sinner-badge-top{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:var(--gold);color:#111;
+  font-size:0.62rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;
+  padding:0.4rem 1rem;border-radius:2px;
+  margin-bottom:1.8rem;width:fit-content;
+}
+.sinner-big-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:3.2rem;font-weight:300;color:#fff;line-height:1.05;
+  margin-bottom:0.4rem;
+}
+.sinner-ital{font-style:italic;font-size:2rem;color:var(--stone-light);}
+.sinner-tagline{
+  font-family:'Caveat',cursive;font-size:1.25rem;
+  color:var(--gold);margin-bottom:1.8rem;
+}
+.sinner-addr{
+  font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;
+  color:rgba(255,255,255,0.5);margin-bottom:1.5rem;
+  border-left:2px solid var(--gold);padding-left:0.8rem;
+}
+.sinner-story-text{
+  color:rgba(255,255,255,0.82);font-size:0.92rem;line-height:1.85;
+  margin-bottom:1.8rem;
+}
+.sinner-story-text strong{color:#fff;}
+.sinner-chips{display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:2rem;}
+.sinner-chip{
+  background:rgba(255,255,255,0.1);
+  border:1px solid rgba(255,255,255,0.18);
+  color:rgba(255,255,255,0.8);
+  font-size:0.75rem;padding:0.25rem 0.7rem;border-radius:20px;
+}
+.sinner-alert{
+  background:var(--enrosadira);color:#fff;
+  padding:0.9rem 1.3rem;border-radius:6px;
+  font-size:0.82rem;display:flex;align-items:center;gap:0.6rem;
+  font-weight:500;
+}
+.sinner-budget-line{
+  margin-top:1rem;
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem;color:var(--gold);
+}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem;}
+  nav.scrolled{padding:0.7rem 1.5rem;}
+  .nav-links{display:none;}
+  .voyage-grid{grid-template-columns:1fr;}
+  .map-layout{grid-template-columns:1fr;}
+  .acte-card{grid-template-columns:1fr;}
+  .acte-card.reverse{direction:ltr;}
+  .acte-img{height:250px;}
+  .lodging-grid{grid-template-columns:1fr;}
+  .resto-grid{grid-template-columns:1fr;}
+  .sinner-body{grid-template-columns:1fr;}
+  .family-grid{grid-template-columns:1fr 1fr;}
+  .gustave-card{grid-column:span 1;}
+  .budget-layout{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ NAVIGATION ═══ -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Massis <span>·</span> Dolomites 2026</a>
+  <ul class="nav-links">
+    <li><a href="#voyage">Le Voyage</a></li>
+    <li><a href="#carte">La Carte</a></li>
+    <li><a href="#actes">Les Étapes</a></li>
+    <li><a href="#programme">Programme</a></li>
+    <li><a href="#hebergements">Hébergements</a></li>
+    <li><a href="#sinner-moment">Sinner</a></li>
+    <li><a href="#table">Table</a></li>
+    <li><a href="#pour-chacun">Pour Chacun</a></li>
+    <li><a href="#budget">Budget</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════ HERO ═══════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">L'été de tous les possibles</p>
+    <h1 class="hero-title">Dolomites · <em>Istrie</em><br/>Été 2026</h1>
+    <p class="hero-subtitle">Trois semaines &nbsp;·&nbsp; Cinq aventuriers &nbsp;·&nbsp; Une famille</p>
+    <p class="hero-dates">4 juillet → 27 juillet 2026</p>
+    <p class="hero-family">Guillaume · Anne-Sophie · Gustave · Edgar · Judith</p>
+  </div>
+  <div class="hero-scroll">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M19 9l-7 7-7-7"/></svg>
+    <span>Découvrir</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ LE VOYAGE ══════ -->
+<section id="voyage">
+  <div class="container">
+    <span class="section-label fade-in">Introduction</span>
+    <h2 class="section-title fade-in">Un été qui s'écrit<br/><em>comme un roman</em></h2>
+    <div class="voyage-grid">
+      <div class="voyage-text fade-in">
+        <p>Il y a des étés ordinaires, et puis il y a <strong>cet été-là</strong>. Celui qu'on raconte longtemps après, qui s'est imprimé quelque part entre les épaules et le cœur. Trois semaines au cœur de l'Europe la plus belle : des Dolomites calcaires aux criques istriennes, en passant par les forêts de mélèzes de Haute Pusteria.</p>
+        <p>Pour toi, Anne-Sophie — <strong>les cartes détaillées, les villages authentiques, les marchés du matin</strong> et le café sur la terrasse quand tout le monde dort encore. Pour les enfants — des vélos qui dévalent, des sentiers qui grimpent, des terrains de tennis en soirée et la mer turquoise au bout.</p>
+        <p>Pour <strong>Gustave</strong> et son carnet eBird, ses jumelles Swarovski et ses noms en latin — le Gypaète barbu au-dessus de Seceda, le Tichodrome sur les parois des Odle, et peut-être, si on se lève assez tôt, le Grand Tétras dans les forêts de mélèzes.</p>
+        <blockquote class="voyage-quote">
+          « L'enrosadira — ce rose qui embrase les sommets au crépuscule, rien que pour vous. »
+        </blockquote>
+        <p>C'est le mot ladin pour désigner ce phénomène unique : quand le soleil se couche sur les Dolomites, la roche calcaire s'embrase d'un rose profond, presque irréel. Vous l'observerez depuis votre terrasse, verre en main, les enfants déjà en pyjama.</p>
+      </div>
+      <div class="fade-in">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number">21</div>
+            <div class="stat-label">Nuits</div>
+            <div class="stat-desc">Du 4 juillet au 27 juillet</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">5</div>
+            <div class="stat-label">Aventuriers</div>
+            <div class="stat-desc">Guillaume, Anne-Sophie, Gustave, Edgar, Judith</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">3</div>
+            <div class="stat-label">Destinations</div>
+            <div class="stat-desc">Dolomites · Pusteria · Istrie</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">~1500</div>
+            <div class="stat-label">Kilomètres</div>
+            <div class="stat-desc">Paris → Aoste → Dolomites → Adriatique</div>
+          </div>
+          <div class="enrosadira-box">
+            <h4>✦ L'enrosadira</h4>
+            <p>Ce phénomène ladin unique où les Dolomites s'embrasent d'un rose profond au crépuscule. Vous l'observerez depuis votre terrasse, chaque soir, les sommets calcaires rougeoyant comme des braises dans le ciel alpin.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ LA CARTE ══════ -->
+<section id="carte">
+  <div class="container">
+    <span class="section-label fade-in">Itinéraire interactif</span>
+    <h2 class="section-title fade-in">La route des <em style="color:var(--gold)">cinq Massis</em></h2>
+    <div class="map-layout fade-in">
+      <div id="map"></div>
+      <div class="map-legend">
+        <h3>Les étapes du voyage</h3>
+        <div class="route-item">
+          <div class="route-dot" style="background:#4A90D9;"></div>
+          <div class="route-info">
+            <strong>Paris</strong>
+            <span>Départ 4 juillet · 780 km jusqu'à Aoste</span>
+          </div>
+        </div>
+        <div class="route-arrow">↓ 780 km · 9h de route</div>
+        <div class="route-item">
+          <div class="route-dot" style="background:#9B59B6;"></div>
+          <div class="route-info">
+            <strong>Aoste — Nuit de transit</strong>
+            <span>4→5 juillet · 1 nuit · Ville romaine d'Italie</span>
+          </div>
+        </div>
+        <div class="route-arrow">↓ 175 km · 2h15</div>
+        <div class="route-item">
+          <div class="route-dot" style="background:#2D5A45;"></div>
+          <div class="route-info">
+            <strong>Val Gardena / Ortisei</strong>
+            <span>5→13 juillet · 8 nuits · Dolomites UNESCO</span>
+          </div>
+        </div>
+        <div class="route-arrow">↓ 115 km · 1h45</div>
+        <div class="route-item">
+          <div class="route-dot" style="background:#1B3A2D;"></div>
+          <div class="route-info">
+            <strong>San Candido / Sesto</strong>
+            <span>13→19 juillet · 6 nuits · Tre Cime · Braies</span>
+          </div>
+        </div>
+        <div class="route-arrow">↓ 430 km · 5h30</div>
+        <div class="route-item">
+          <div class="route-dot" style="background:#0096C7;"></div>
+          <div class="route-info">
+            <strong>Rovinj, Istrie</strong>
+            <span>19→26 juillet · 7 nuits · Adriatique croate</span>
+          </div>
+        </div>
+        <div class="route-arrow">↑ Retour Paris · 27 juillet</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ LES 3 ACTES ═══ -->
+<section id="actes">
+  <div class="container">
+    <div class="actes-intro fade-in">
+      <span class="section-label">Trois chapitres</span>
+      <h2 class="section-title">Le voyage en <em>trois actes</em></h2>
+    </div>
+
+    <!-- Acte I -->
+    <div class="acte-card fade-in">
+      <div class="acte-img" style="background-image:url('https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1200&q=80');"></div>
+      <div class="acte-body">
+        <p class="acte-number">Acte I · Semaine 1</p>
+        <h3 class="acte-title">Val Gardena<br/>Les Géants Calcaires</h3>
+        <p class="acte-dates">5 → 13 juillet 2026</p>
+        <span class="acte-nights">🌙 8 nuits · Ortisei</span>
+        <p class="acte-spirit">Au cœur des Dolomites patrimoine UNESCO, là où la roche calcaire prend des teintes roses au crépuscule. Village ladin authentique, télécabines qui montent dans les nuages, refuges avec vue sur des sommets impossibles.</p>
+        <ul class="acte-activities">
+          <li>Téléphérique Seceda 2500m</li>
+          <li>Via Ferrata Stevia</li>
+          <li>Val di Funes · Odle</li>
+          <li>Alpe di Siusi</li>
+          <li>Vélos électriques</li>
+          <li>Tennis le soir</li>
+          <li>Anna Stuben 1★ Michelin</li>
+        </ul>
+        <p class="acte-accommodation">🏠 <strong>Coup de cœur :</strong> Chalet Ciasa Plaies — 3 chambres, terrasse panoramique, grande cuisine équipée, ~2 300€/semaine</p>
+      </div>
+    </div>
+
+    <!-- Acte II -->
+    <div class="acte-card reverse fade-in">
+      <div class="acte-img" style="background-image:url('https://images.unsplash.com/photo-1574623449611-1a6f6f7ccf61?auto=format&fit=crop&w=1200&q=80');"></div>
+      <div class="acte-body">
+        <p class="acte-number">Acte II · Semaine 2</p>
+        <h3 class="acte-title">San Candido<br/>La Pusteria Sauvage</h3>
+        <p class="acte-dates">13 → 19 juillet 2026</p>
+        <span class="acte-nights">🌙 6 nuits · Haute Pusteria</span>
+        <p class="acte-spirit">La Haute Pusteria — territoire tyrolien entre forêts de mélèzes et sommets de plus de 3000m. Ici, les Tre Cime di Lavaredo dominent l'horizon, le Lago di Braies réfléchit les sapins dans ses eaux émeraude, et les parents de Jannik Sinner tiennent leur restaurant.</p>
+        <ul class="acte-activities">
+          <li>Tre Cime di Lavaredo</li>
+          <li>Lago di Braies</li>
+          <li>Sentiero delle Dolomiti</li>
+          <li>Parc Fanes-Sennes-Braies</li>
+          <li>Tennis San Candido</li>
+          <li>Talschlusshütte (Sinner!)</li>
+        </ul>
+        <p class="acte-accommodation">🏠 <strong>Coup de cœur :</strong> Chalet Waldheim — 3 chambres, sauna, terrasse forêt de mélèzes, ~1 800€/6 nuits</p>
+      </div>
+    </div>
+
+    <!-- Acte III -->
+    <div class="acte-card fade-in">
+      <div class="acte-img" style="background-image:url('https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=1920&q=80');"></div>
+      <div class="acte-body">
+        <p class="acte-number">Acte III · Semaine 3</p>
+        <h3 class="acte-title">Rovinj<br/>L'Istrie Vénitienne</h3>
+        <p class="acte-dates">19 → 26 juillet 2026</p>
+        <span class="acte-nights">🌙 7 nuits · Côte Adriatique</span>
+        <p class="acte-spirit">Le dénouement solaire de ce voyage. Rovinj — la plus belle ville de l'Adriatique — avec ses rues pavées qui descendent vers la mer turquoise, ses bateaux de pêcheurs, et ses fruits de mer pêchés le matin même. Pour Edgar et Judith : la mer, enfin.</p>
+        <ul class="acte-activities">
+          <li>Vieille ville de Rovinj</li>
+          <li>Sports nautiques Adriatique</li>
+          <li>Îles de Rovinj en bateau</li>
+          <li>Marché aux poissons</li>
+          <li>Tennis Rovinj</li>
+          <li>Konoba Morgan</li>
+        </ul>
+        <p class="acte-accommodation">🏠 <strong>Coup de cœur :</strong> Villa Lucia — 3 chambres, piscine privée, 200m de la mer, ~2 200€/semaine</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════════════════ PROGRAMME S1 ════ -->
+<section id="programme">
+  <div class="container">
+    <div class="programme-header">
+      <span class="section-label fade-in">Semaine 1 · 5 au 13 juillet</span>
+      <h2 class="section-title fade-in">Val Gardena,<br/><em>jour par jour</em></h2>
+      <p class="section-intro fade-in">Huit jours dans l'une des plus belles vallées des Alpes. Chaque matin, un sommet différent. Chaque soir, la table et l'enrosadira.</p>
+    </div>
+    <div id="accordion" class="fade-in">
+
+      <!-- Jour 1 -->
+      <div class="accordion-item">
+        <button class="accordion-btn" onclick="toggleAcc(this)">
+          <div class="acc-day-badge"><span>DIM</span><strong>5</strong><span>JUIL</span></div>
+          <div class="acc-info">
+            <h3>Arrivée à Val Gardena — Les premiers sommets</h3>
+            <span>Arrivée depuis Aoste · Installation · Première randonnée d'acclimatation</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <p class="acc-desc">Après la nuit de transit à Aoste et 2h15 de route magnifique par le Val d'Aoste, vous arrivez à Ortisei en milieu de matinée. Installation au chalet, premiers regards sur les Odle qui dominent la vallée. L'après-midi, une randonnée légère de 45 minutes autour d'Ortisei — juste pour s'imprégner, pour que les corps comprennent qu'ils sont arrivés quelque part d'exceptionnel.</p>
+            <p class="acc-desc">Anne-Sophie : courses au marché local de Santa Cristina (producteurs ladins, speck, fromages de montagne, strudel aux pommes). Guillaume : repérer les sentiers pour les jours à venir. Le soir : apéritif terrasse avec, si la météo le veut, votre premier enrosadira. Dîner à la maison, cuisine simple, les enfants épuisés du bon épuisement du voyage.</p>
+            <div class="acc-highlight"><span class="icon">🏔️</span> <div><strong>Randonnée d'acclimatation</strong> — 45 min autour d'Ortisei. Dénivelé minimal. Tous niveaux. Premier contact avec l'air alpin à 1 200m d'altitude.</div></div>
+            <div class="acc-highlight"><span class="icon">🛒</span> <div><strong>Marché local</strong> — speck, formaggio di malga, strudel, Südtiroler Wein. Anne-Sophie aux commandes de la liste de courses pour la semaine.</div></div>
+            <div class="acc-bird">
+              <h4>🦅 Gustave · Premier soir eBird</h4>
+              <p>Observer depuis la terrasse : <strong>Hirondelle rustique</strong> (<em>Hirundo rustica</em>) en chassant les insectes au-dessus des prés, <strong>Martinet noir</strong> (<em>Apus apus</em>) en criaillant au-dessus du village, et à l'aube le lendemain : premier contact avec le chant du <strong>Merle noir alpin</strong>. Sortir le carnet eBird, noter les coordonnées GPS du chalet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jour 2 -->
+      <div class="accordion-item">
+        <button class="accordion-btn" onclick="toggleAcc(this)">
+          <div class="acc-day-badge" style="background:var(--green-mid);"><span>LUN</span><strong>6</strong><span>JUIL</span></div>
+          <div class="acc-info">
+            <h3>Seceda et les Odle — Le Grand Bleu</h3>
+            <span>Téléphérique 2 500m · Randonnée de crête · 4h · Déjeuner refuge · Tennis le soir</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <p class="acc-desc">Départ 8h00 — c'est l'heure Massis. Téléphérique de Seceda depuis Ortisei : en 15 minutes, vous passez de 1 236m à 2 500m d'altitude. La vue qui s'ouvre est l'une des plus spectaculaires des Alpes : les aiguilles des Odle se dressent comme une cathédrale de calcaire, le val Gardena s'étale en contrebas, et par temps clair on aperçoit la Marmolada.</p>
+            <p class="acc-desc">Randonnée de crête 4h (aller-retour), niveau moyen, parfaitement adapté aux enfants sportifs. Gustave en tête avec ses jumelles, Edgar qui court sur le sentier, Judith qui prétend ne pas être fatiguée jusqu'au bout. Déjeuner au Rifugio Firenze (soupe de porcini, speck, Knödel). Retour téléphérique vers 16h. Tennis le soir aux courts d'Ortisei.</p>
+            <div class="acc-highlight"><span class="icon">🚡</span> <div><strong>Téléphérique Seceda</strong> — Départ 8h15 recommandé pour éviter la foule. Billet famille. Vue 360° : Odle, Sassolungo, Marmolada par temps clair.</div></div>
+            <div class="acc-highlight"><span class="icon">🎾</span> <div><strong>Tennis le soir</strong> — Courts d'Ortisei disponibles en soirée. Réserver la veille. Lumières jusqu'à 21h.</div></div>
+            <div class="acc-bird">
+              <h4>🦅 Gustave · Espèce cible n°1</h4>
+              <p><strong>Gypaète barbu</strong> (<em>Gypaetus barbatus</em>) — C'est ici, sur les crêtes autour de Seceda, que les chances sont les meilleures. Scruter les parois rocheuses dès 9h. En vol, reconnaître la silhouette longiligne, les ailes étroites, la queue en losange. Très rare — si vous en voyez un, c'est le bird of the trip. Aussi possible : <strong>Aigle royal</strong> (<em>Aquila chrysaetos</em>) planant dans les thermiques de la matinée.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jour 3 -->
+      <div class="accordion-item">
+        <button class="accordion-btn" onclick="toggleAcc(this)">
+          <div class="acc-day-badge" style="background:var(--green-mid);"><span>MAR</span><strong>7</strong><span>JUIL</span></div>
+          <div class="acc-info">
+            <h3>Val di Funes — La Vallée Photographiée</h3>
+            <span>Adolf Munkel Weg · 3h facile · Déjeuner au refuge · Dîner Tubladel</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <p class="acc-desc">La vallée de Funes (Villnöß) est probablement la plus photographiée des Dolomites — et on comprend pourquoi dès les premiers mètres. Les Odle se dressent comme une muraille calcaire au-dessus d'un tapis de prairies vertes parsemées de fleurs sauvages. L'église de Sant'Anna est l'une des images iconiques des Alpes.</p>
+            <p class="acc-desc">Le sentier Adolf Munkel Weg (3h aller-retour depuis le parking de Zannes) est parfaitement adapté à Judith — dénivelé modéré, panorama constant sur les parois des Odle. Déjeuner au Rifugio Adolf Munkel : les Knödel maison sont une institution. Retour vers 17h. Dîner au Tubladel à Santa Cristina — cuisine ladine authentique, le genre de table qu'on cherche et qu'on ne trouve pas partout.</p>
+            <div class="acc-highlight"><span class="icon">📍</span> <div><strong>Val di Funes</strong> — Parking de Zannes recommandé (arriver avant 9h en juillet). Billet navette possible. Sentier Adolf Munkel Weg : 3h, 350m D+, parfait pour Judith.</div></div>
+            <div class="acc-highlight"><span class="icon">🍽️</span> <div><strong>Dîner Tubladel</strong> — Santa Cristina. Cuisine ladine traditionnelle. Casunziei (raviolis betterave-ricotta), Schlutzkrapfen, Schmarren. Réserver la veille.</div></div>
+            <div class="acc-bird">
+              <h4>🦅 Gustave · Espèce cible n°2</h4>
+              <p><strong>Tichodrome échelette</strong> (<em>Tichodroma muraria</em>) — Les parois verticales calcaires des Odle sont l'habitat parfait. Observer les falaises à mi-hauteur avec les jumelles : le tichodrome se reconnaît instantanément à son plumage gris et rouge cramoisi. Il grimpe les parois verticales comme s'il volait horizontalement. L'un des oiseaux les plus spectaculaires d'Europe. <strong>Jumelles indispensables · Patience requise.</strong></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jour 4 -->
+      <div class="accordion-item">
+        <button class="accordion-btn" onclick="toggleAcc(this)">
+          <div class="acc-day-badge" style="background:#8B4513;"><span>MER</span><strong>8</strong><span>JUIL</span></div>
+          <div class="acc-info">
+            <h3>Via Ferrata Stevia — Le Jour de Tous les Courages</h3>
+            <span>Niveau B/C · Guide prévu · Programme adapté Anne-Sophie, Edgar, Judith</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <p class="acc-desc">La via ferrata Stevia (niveau B/C) est l'une des plus belles de la région — accessible aux adolescents sportifs avec guide, techniquement engagée mais sans les passages vertigineux extrêmes des grandes ferratas. Guillaume et Gustave (et pourquoi pas Edgar s'il se sent d'attaque) s'équipent avec le guide prévu.</p>
+            <p class="acc-desc">Pour Anne-Sophie, Edgar et Judith : randonnée panoramique alternative sur la crête de la Stevia — même panorama spectaculaire, zéro engagement vertical. Les chemins se retrouvent au refuge pour le déjeuner. C'est une belle journée pour chacun à son niveau — aucune pression, juste la montagne. Retour 17h.</p>
+            <div class="acc-highlight"><span class="icon">⛏️</span> <div><strong>Via Ferrata Stevia</strong> — Niveau B/C. Guide montagne recommandé (prévoir réservation). Équipement fourni. Durée 4-5h. Guillaume + Gustave + Edgar selon envie.</div></div>
+            <div class="acc-highlight"><span class="icon">🥾</span> <div><strong>Randonnée alternative</strong> — Anne-Sophie, Edgar, Judith. Sentier panoramique crête Stevia. Niveau facile. Vue identique sur les Dolomites. Retrouvaille au refuge déjeuner.</div></div>
+            <div class="acc-bird">
+              <h4>🦅 Gustave · En paroi</h4>
+              <p>Sur les parois de la via ferrata : <strong>Tiercelet</strong> (<em>Falco tinnunculus</em>) en vol stationnaire au-dessus du vide — repérer le dos roux et le vol caractéristique. Et surtout, écouter : si un rapide fonce vers vous en criant, c'est le <strong>Faucon pèlerin</strong> (<em>Falco peregrinus</em>) qui défend son nid. Ne pas déranger. Observer depuis la distance.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jour 5 -->
+      <div class="accordion-item">
+        <button class="accordion-btn" onclick="toggleAcc(this)">
+          <div class="acc-day-badge" style="background:var(--green-mid);"><span>JEU</span><strong>9</strong><span>JUIL</span></div>
+          <div class="acc-info">
+            <h3>Vélos Électriques — La Grande Liberté</h3>
+            <span>25km aller-retour · Piste cyclable · Pique-nique rivière · Anna Stuben le soir</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <p class="acc-desc">Edgar a attendu cette journée depuis le début. Location de vélos électriques pour toute la famille (adultes + enfants, il y en a pour tous les gabarits). La piste cyclable qui suit le fond du Val Gardena jusqu'à Ponte Gardena est magnifique : bordée de prairies, longeant la rivière Gardena, avec vue constante sur les sommets.</p>
+            <p class="acc-desc">25km aller-retour, personne ne se plaint avec l'assistance électrique. Arrêt pique-nique au bord de la rivière — le panier préparé la veille par Anne-Sophie, sous les sapins. Retour détendu dans l'après-midi. Le soir : Anna Stuben. Une étoile Michelin, cuisine sud-tyrolienne raffinée, en famille. Réserver 2 mois à l'avance — cette table se mérite.</p>
+            <div class="acc-highlight"><span class="icon">🚴</span> <div><strong>Vélos électriques</strong> — Location à Ortisei ou Selva. Prévoir réservation 2 jours avant en juillet. Piste sécurisée, balisée. Edgar va adorer être le plus rapide.</div></div>
+            <div class="acc-highlight"><span class="icon">⭐</span> <div><strong>Anna Stuben</strong> — 1★ Michelin, Ortisei. Réservation obligatoire 2 mois avant. Menu dégustation ou à la carte. L'une des meilleures tables des Dolomites.</div></div>
+            <div class="acc-bird">
+              <h4>🦅 Gustave · En roulant</h4>
+              <p>Sur la piste cyclable, les yeux toujours ouverts : <strong>Venturon montagnard</strong> (<em>Serinus citrinella</em>) dans les aulnes en bord de rivière — petit finch jaune-vert discret. Et dans les forêts de pins au-dessus : écouter le tambourinage du <strong>Pic tridactyle</strong> (<em>Picoides tridactylus</em>) dans les vieilles épicéas. Faire une pause eBird à l'arrêt pique-nique.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jour 6 -->
+      <div class="accordion-item">
+        <button class="accordion-btn" onclick="toggleAcc(this)">
+          <div class="acc-day-badge" style="background:var(--enrosadira);"><span>VEN</span><strong>10</strong><span>JUIL</span></div>
+          <div class="acc-info">
+            <h3>Pordoi — Le Toit des Dolomites</h3>
+            <span>Téléphérique 2 950m · Vue 360° · Randonnée plateau · Rifugio Boè</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <p class="acc-desc">Le téléphérique du Pordoi vous dépose à 2 950m d'altitude — l'un des plus hauts des Dolomites. La vue à 360° est proprement vertigineuse : la Marmolada (3 342m) en face, le massif de la Sella, le Sassolungo, le groupe du Sasso Piatto. On est au cœur du massif, entouré de tous les géants calcaires.</p>
+            <p class="acc-desc">Le plateau du Pordoi permet une randonnée de 2-3h sans difficulté technique — juste l'altitude et le panorama. Déjeuner au Rifugio Boè, l'un des refuges les plus spectaculairement situés des Alpes. Retour vers 17h30. Piscine le soir (si résidence Rauch) ou soirée libre au village.</p>
+            <div class="acc-highlight"><span class="icon">🚡</span> <div><strong>Téléphérique Pordoi</strong> — Départ Passo Pordoi (40min depuis Ortisei). Arriver 8h30 pour les premières cabines. À 2950m, prévoir couche chaude même en juillet.</div></div>
+            <div class="acc-highlight"><span class="icon">🏔️</span> <div><strong>Vue panoramique</strong> — Marmolada, Sella, Sassolungo, Sassopiatto. Anne-Sophie : apporter la carte topographique pour identifier chaque sommet depuis le haut.</div></div>
+            <div class="acc-bird">
+              <h4>🦅 Gustave · Espèce cible n°5</h4>
+              <p><strong>Chocard à bec jaune</strong> (<em>Pyrrhocorax graculus</em>) — En colonies bruyantes autour du téléphérique et des refuges. Reconnaître le bec jaune, les pattes rouges, les acrobaties dans les courants d'air. Aussi possible sur le plateau : <strong>Lagopède alpin</strong> (<em>Lagopus muta</em>) — chercher dans les éboulis au-dessus de 2 200m. Si c'est encore en plumage d'été, le mâle a un plumage brun-roux remarquable.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jour 7 -->
+      <div class="accordion-item">
+        <button class="accordion-btn" onclick="toggleAcc(this)">
+          <div class="acc-day-badge" style="background:var(--green-mid);"><span>SAM</span><strong>11</strong><span>JUIL</span></div>
+          <div class="acc-info">
+            <h3>Alpe di Siusi — Le Plus Grand Plateau d'Europe</h3>
+            <span>Téléphérique Compatsch · Randonnée plateau 5h · Pique-nique d'alpage</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <p class="acc-desc">L'Alpe di Siusi (Seiser Alm) est le plus grand plateau alpin d'Europe : 60 km² de prairies alpines à 1 800-2 000m d'altitude, avec en toile de fond le Sassolungo et le Sassopiatto qui se dressent comme deux géants. En juillet, les fleurs sauvages couvrent les pâturages — gentiane, arnica, edelweiss.</p>
+            <p class="acc-desc">Téléphérique depuis Compatsch (Siusi). Randonnée sur le plateau — 5h totales mais à plat, sans dénivelé significatif, adaptée à tous les niveaux. Judith peut courir dans tous les sens. Pique-nique au bord d'un torrent sur l'alpage, avec le Sassolungo comme panorama. Retour vers 17h. Dîner à la maison avec les produits du marché, cuisine provençale-alpine improvisée.</p>
+            <div class="acc-highlight"><span class="icon">🌸</span> <div><strong>Alpe di Siusi</strong> — Le plus grand plateau alpin d'Europe. Accès voiture interdit en journée — utiliser téléphérique Compatsch ou navette. En juillet : tapis de fleurs sauvages.</div></div>
+            <div class="acc-highlight"><span class="icon">🥾</span> <div><strong>Randonnée plateau</strong> — 5h totales, dénivelé minimal. Judith en tête sur ce terrain. Sassolungo et Sassopiatto en fond de scène toute la journée.</div></div>
+            <div class="acc-bird">
+              <h4>🦅 Gustave · Les oiseaux des prairies</h4>
+              <p>Sur les pentes de l'alpe : <strong>Bruant fou</strong> (<em>Emberiza cia</em>) — mâle avec la tête grise et les sourcils blancs, perché sur les rochers. <strong>Pipit spioncelle</strong> (<em>Anthus spinoletta</em>) — commun sur ce type de terrain, song-flight caractéristique. Et peut-être : <strong>Caille des blés</strong> (<em>Coturnix coturnix</em>) dans les herbes hautes — entendre son chant "mouille-tes-pieds" avant de le voir.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jour 8 -->
+      <div class="accordion-item">
+        <button class="accordion-btn" onclick="toggleAcc(this)">
+          <div class="acc-day-badge" style="background:#6B7280;"><span>DIM</span><strong>12</strong><span>JUIL</span></div>
+          <div class="acc-info">
+            <h3>Journée Libre — Tennis & Marché</h3>
+            <span>Matinée libre · Marché Santa Cristina · Après-midi tennis · Dîner Café Rino</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <p class="acc-desc">La journée libre — celle qu'on attendait sans le savoir. Les enfants peuvent enfin jouer au foot dans le pré devant le chalet. Anne-Sophie au marché du dimanche à Santa Cristina (le plus animé de la semaine), avec le temps de choisir les fromages, les charcuteries, les confitures d'airelles. Guillaume au café avec le journal local.</p>
+            <p class="acc-desc">Après-midi tennis en famille — les courts d'Ortisei et de Selva di Val Gardena sont excellents. Les Massis ne plaisantent pas avec la balle jaune. En soirée, dîner au Café Rino — mythique pour son strudel et sa terrasse, mais aussi pour dîner simplement, décontractés, avant la route du lendemain vers San Candido.</p>
+            <div class="acc-highlight"><span class="icon">🎾</span> <div><strong>Tennis Massis</strong> — Courts à Ortisei et Selva. Réserver en avance pour un dimanche de juillet. Famille de niveau sérieux — prévoir 2h de jeu minimum.</div></div>
+            <div class="acc-highlight"><span class="icon">☕</span> <div><strong>Café Rino</strong> — Ortisei. Institution locale. Strudel aux pommes fait maison, terrasse avec vue sur le village. Dernier soir à Val Gardena — profiter de l'atmosphère.</div></div>
+            <div class="acc-bird">
+              <h4>🦅 Gustave · Récapitulatif semaine</h4>
+              <p>Journée idéale pour compléter le carnet eBird : noter toutes les espèces de la semaine avec coordonnées GPS, dates, comportements. Compiler la liste Val Gardena. Préparer les cibles de la semaine 2 : Gypaète barbu dans le parc Fanes-Sennes-Braies, Grand Tétras dans les forêts de Haute Pusteria (aube nécessaire), Pic tridactyle dans les vieilles forêts de mélèzes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jour 9 -->
+      <div class="accordion-item">
+        <button class="accordion-btn" onclick="toggleAcc(this)">
+          <div class="acc-day-badge" style="background:#1B3A2D;"><span>LUN</span><strong>13</strong><span>JUIL</span></div>
+          <div class="acc-info">
+            <h3>Route vers San Candido — Braies en Chemin</h3>
+            <span>Départ 9h · 115km · 1h45 · Lago di Braies · Arrivée San Candido</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="accordion-content">
+          <div class="accordion-inner">
+            <p class="acc-desc">Départ 9h — pour Braies, il faut arriver tôt. Le Lago di Braies (Pragser Wildsee) est le plus beau lac des Dolomites : eaux émeraude au pied des Croda del Becco, petites barques rouges, Rifugio Pragser Wildsee sur la rive. En juillet, le parking est plein dès 9h30 — arriver à l'ouverture ou prendre la navette depuis Braies.</p>
+            <p class="acc-desc">Une heure de balade autour du lac, peut-être une petite barque sur l'eau (les enfants adoreront, Anne-Sophie aussi). Puis reprendre la route vers San Candido — 45 minutes seulement. Arrivée début d'après-midi. Installation. Première balade dans le centre historique baroque tyrolien : la collégiale, les fontaines, les façades peintes. La Haute Pusteria s'ouvre devant vous.</p>
+            <div class="acc-highlight"><span class="icon">💎</span> <div><strong>Lago di Braies</strong> — Arriver avant 9h30. Parking limité en juillet — navette depuis Braies village recommandée. Tour du lac en 1h. Barques disponibles à la location.</div></div>
+            <div class="acc-highlight"><span class="icon">🏘️</span> <div><strong>San Candido</strong> — Centre historique baroque tyrolien. Collégiale des SS. Candido e Corbiniano (XIe siècle). Ambiance village autrichien côté alpin.</div></div>
+            <div class="acc-bird">
+              <h4>🦅 Gustave · Lago di Braies</h4>
+              <p>Au bord du lac : <strong>Martin-pêcheur</strong> (<em>Alcedo atthis</em>) possible sur les pierres en bordure. <strong>Canard colvert</strong> (<em>Anas platyrhynchos</em>) et <strong>Grèbe castagneux</strong> (<em>Tachybaptus ruficollis</em>). Dans les forêts de mélèzes qui entourent le lac : écouter le <strong>Pic tridactyle</strong> (<em>Picoides tridactylus</em>) — les vieilles épicéas mortes en bord de lac sont un habitat idéal.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════════════════ HÉBERGEMENTS ════ -->
+<section id="hebergements">
+  <div class="container">
+    <span class="section-label fade-in">Où dormir</span>
+    <h2 class="section-title fade-in">Nos <em>hébergements</em></h2>
+    <p class="section-intro fade-in">Trois chalets, trois ambiances. Cuisine équipée partout — parce que les repas du matin et les pique-niques, c'est vous qui les faites, et ils comptent autant que les tables étoilées.</p>
+
+    <div class="tabs fade-in">
+      <button class="tab-btn active" onclick="switchTab(this,'s1')">Semaine 1 · Val Gardena</button>
+      <button class="tab-btn" onclick="switchTab(this,'s2')">Semaine 2 · San Candido</button>
+      <button class="tab-btn" onclick="switchTab(this,'s3')">Semaine 3 · Rovinj</button>
+    </div>
+
+    <!-- S1 -->
+    <div id="tab-s1" class="tab-panel active">
+      <div class="lodging-grid">
+        <div class="lodging-card featured">
+          <div class="coup-de-coeur">★ Notre coup de cœur</div>
+          <div class="lodging-img" style="background-image:url('https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=800&q=80');"></div>
+          <div class="lodging-body">
+            <div class="lodging-name">Chalet Ciasa Plaies</div>
+            <div class="lodging-loc">📍 Ortisei, Val Gardena</div>
+            <div class="lodging-price">2 300€ <span>/ semaine</span></div>
+            <div class="lodging-amenities">
+              <span class="amenity">🛏 3 chambres</span>
+              <span class="amenity">🍳 Grande cuisine</span>
+              <span class="amenity">🌿 Terrasse panoramique</span>
+              <span class="amenity">🅿️ Parking</span>
+              <span class="amenity">🏔️ Vue Alpe di Siusi</span>
+            </div>
+            <p class="lodging-desc">La terrasse panoramique avec vue sur l'Alpe di Siusi, c'est là que vous boirez votre café du matin, Anne-Sophie, pendant que les enfants dorment encore. Grande cuisine équipée pour les dîners en famille. Idéalement situé à Ortisei, à pied de tout.</p>
+          </div>
+        </div>
+        <div class="lodging-card">
+          <div class="lodging-img" style="background-image:url('https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=800&q=80');"></div>
+          <div class="lodging-body">
+            <div class="lodging-name">Appartement Bergkristall</div>
+            <div class="lodging-loc">📍 Santa Cristina, Val Gardena</div>
+            <div class="lodging-price">1 900€ <span>/ semaine</span></div>
+            <div class="lodging-amenities">
+              <span class="amenity">🛏 3 chambres</span>
+              <span class="amenity">👕 Lave-linge</span>
+              <span class="amenity">🅿️ Parking</span>
+              <span class="amenity">🏔️ Vue Odle</span>
+            </div>
+            <p class="lodging-desc">Vue directe sur les Odle depuis le salon — vous réveillez chaque matin avec cette muraille calcaire en face. Santa Cristina donne accès direct aux sentiers les plus intéressants. Lave-linge : pratique pour 3 semaines.</p>
+          </div>
+        </div>
+        <div class="lodging-card">
+          <div class="lodging-img" style="background-image:url('https://images.unsplash.com/photo-1527482797697-8795b05a13fe?auto=format&fit=crop&w=800&q=80');"></div>
+          <div class="lodging-body">
+            <div class="lodging-name">Residence Rauch</div>
+            <div class="lodging-loc">📍 Selva di Val Gardena</div>
+            <div class="lodging-price">2 500€ <span>/ semaine</span></div>
+            <div class="lodging-amenities">
+              <span class="amenity">🛏 3 ch. + canapé-lit</span>
+              <span class="amenity">🏊 Piscine commune</span>
+              <span class="amenity">🧖 Sauna</span>
+              <span class="amenity">🅿️ Parking</span>
+            </div>
+            <p class="lodging-desc">La résidence avec piscine — idéale si les enfants veulent nager après les randonnées. Sauna pour récupérer les muscles. Légèrement plus loin d'Ortisei mais accès direct aux téléphériques de Selva.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div id="tab-s2" class="tab-panel">
+      <div class="lodging-grid">
+        <div class="lodging-card featured">
+          <div class="coup-de-coeur">★ Notre coup de cœur</div>
+          <div class="lodging-img" style="background-image:url('https://images.unsplash.com/photo-1574623449611-1a6f6f7ccf61?auto=format&fit=crop&w=800&q=80');"></div>
+          <div class="lodging-body">
+            <div class="lodging-name">Chalet Waldheim</div>
+            <div class="lodging-loc">📍 San Candido, Haute Pusteria</div>
+            <div class="lodging-price">1 800€ <span>/ 6 nuits</span></div>
+            <div class="lodging-amenities">
+              <span class="amenity">🛏 3 chambres</span>
+              <span class="amenity">🧖 Sauna</span>
+              <span class="amenity">🌲 Terrasse forêt</span>
+              <span class="amenity">🅿️ Parking</span>
+            </div>
+            <p class="lodging-desc">La terrasse dans la forêt de mélèzes — Gustave y passera ses petits matins avec ses jumelles. Sauna après les longues randonnées. Ambiance chalet tyrolien authentique, à 10 minutes de San Candido à pied.</p>
+          </div>
+        </div>
+        <div class="lodging-card">
+          <div class="lodging-img" style="background-image:url('https://images.unsplash.com/photo-1527482797697-8795b05a13fe?auto=format&fit=crop&w=800&q=80');"></div>
+          <div class="lodging-body">
+            <div class="lodging-name">Villa Silvestri</div>
+            <div class="lodging-loc">📍 San Candido</div>
+            <div class="lodging-price">2 100€ <span>/ 6 nuits</span></div>
+            <div class="lodging-amenities">
+              <span class="amenity">🛏 3 chambres</span>
+              <span class="amenity">🍳 Grande cuisine</span>
+              <span class="amenity">🌿 Jardin</span>
+              <span class="amenity">🏔️ Vue Tre Cime</span>
+            </div>
+            <p class="lodging-desc">Grande cuisine pour les repas en famille, jardin pour que les enfants jouent. Vue sur les Tre Cime depuis la terrasse. 10 minutes à pied du centre de San Candido.</p>
+          </div>
+        </div>
+        <div class="lodging-card">
+          <div class="lodging-img" style="background-image:url('https://images.unsplash.com/photo-1586348943529-beaae6c28db9?auto=format&fit=crop&w=800&q=80');"></div>
+          <div class="lodging-body">
+            <div class="lodging-name">Appartement Braies</div>
+            <div class="lodging-loc">📍 Zone Lago di Braies</div>
+            <div class="lodging-price">1 600€ <span>/ 6 nuits</span></div>
+            <div class="lodging-amenities">
+              <span class="amenity">🛏 3 chambres</span>
+              <span class="amenity">💎 Vue lac</span>
+              <span class="amenity">🌲 Forêt environnante</span>
+            </div>
+            <p class="lodging-desc">Se réveiller avec le Lago di Braies à portée de balade — 20 minutes à pied pour être au bord de l'eau avant les touristes. Option plus isolée, plus sauvage. Pour les matins de brume sur le lac.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div id="tab-s3" class="tab-panel">
+      <div class="lodging-grid">
+        <div class="lodging-card featured">
+          <div class="coup-de-coeur">★ Notre coup de cœur</div>
+          <div class="lodging-img" style="background-image:url('https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=800&q=80');"></div>
+          <div class="lodging-body">
+            <div class="lodging-name">Villa Lucia</div>
+            <div class="lodging-loc">📍 Rovinj, Côte Adriatique</div>
+            <div class="lodging-price">2 200€ <span>/ semaine</span></div>
+            <div class="lodging-amenities">
+              <span class="amenity">🛏 3 chambres</span>
+              <span class="amenity">🏊 Piscine privée</span>
+              <span class="amenity">🌊 200m de la mer</span>
+              <span class="amenity">🌿 Terrasse</span>
+            </div>
+            <p class="lodging-desc">La piscine privée pour Judith et Edgar qui veulent nager avant le petit-déjeuner. 200m de la mer — à pied jusqu'à la plage le matin, retour déjeuner, sieste, re-mer. La vraie vie de vacances méditerranéennes après deux semaines alpines.</p>
+          </div>
+        </div>
+        <div class="lodging-card">
+          <div class="lodging-img" style="background-image:url('https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=800&q=80');"></div>
+          <div class="lodging-body">
+            <div class="lodging-name">Maison Grisia</div>
+            <div class="lodging-loc">📍 Rovinj, Vieille Ville</div>
+            <div class="lodging-price">1 900€ <span>/ semaine</span></div>
+            <div class="lodging-amenities">
+              <span class="amenity">🛏 3 chambres</span>
+              <span class="amenity">🏛️ Vieille ville</span>
+              <span class="amenity">🌊 Terrasse vue mer</span>
+            </div>
+            <p class="lodging-desc">En plein cœur de la vieille ville vénitienne de Rovinj, terrasse vue mer. Anne-Sophie adorera se perdre dans les ruelles pavées depuis le pas de la porte. Ambiance la plus authentique. Pas de parking — prévoir parking extérieur.</p>
+          </div>
+        </div>
+        <div class="lodging-card">
+          <div class="lodging-img" style="background-image:url('https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=800&q=80');"></div>
+          <div class="lodging-body">
+            <div class="lodging-name">Casa Valentino</div>
+            <div class="lodging-loc">📍 Bale/Valle, Istrie</div>
+            <div class="lodging-price">1 500€ <span>/ semaine</span></div>
+            <div class="lodging-amenities">
+              <span class="amenity">🛏 3 chambres</span>
+              <span class="amenity">🏊 Piscine</span>
+              <span class="amenity">🌿 Calme absolu</span>
+              <span class="amenity">🏘️ Village médiéval</span>
+            </div>
+            <p class="lodging-desc">Bale/Valle, village médiéval istrien perché, calme absolu. Piscine, terrasse, oliveraies. L'Istrie authentique loin des foules de Rovinj — mais Rovinj à 20 minutes en voiture pour les soirées.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════════════════ SINNER ══════════ -->
+<section id="sinner-moment">
+  <div class="sinner-standalone">
+    <div class="sinner-visual">
+      <span class="sinner-visual-label">Val Fiscalina · Sesto · Alto Adige</span>
+    </div>
+    <div class="sinner-content fade-in">
+      <div class="sinner-badge-top">✦ Le Moment Fort du Voyage</div>
+      <div class="sinner-big-title">Talschlusshütte<br/><span class="sinner-ital">Rifugio Fondovalle</span></div>
+      <div class="sinner-tagline">Le restaurant des parents de Jannik Sinner</div>
+      <div class="sinner-addr">Via Val Fiscalina 41 · 39030 Sexten / Sesto (BZ)</div>
+      <p class="sinner-story-text">
+        Ce n'est pas juste un restaurant — c'est un moment de pèlerinage. <strong>Jannik Sinner a grandi ici</strong>, fils de la maison, entre les mélèzes de la Val Fiscalina et les sommets des Tre Cime di Lavaredo. Ses parents tiennent ce refuge depuis des décennies, avec la même simplicité que leur fils a toujours affichée sur les courts.
+        <br/><br/>
+        La cuisine : tyrolienne authentique, produits locaux. La terrasse : les Tre Cime se découpent à l'horizon. Y aller le midi, pour la lumière. Le lieu où manger le mieux, le plus simplement et le plus authentiquement de tout le voyage.
+      </p>
+      <div class="sinner-chips">
+        <span class="sinner-chip">Knödel au speck</span>
+        <span class="sinner-chip">Schlutzkrapfen</span>
+        <span class="sinner-chip">Tiroler Gröstl</span>
+        <span class="sinner-chip">Strudel maison</span>
+        <span class="sinner-chip">Vue Tre Cime</span>
+      </div>
+      <div class="sinner-alert">⚠️ Réservation obligatoire — appeler plusieurs semaines avant. Très demandé en juillet.</div>
+      <div class="sinner-budget-line">Budget dédié : 200€ pour la famille</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════════════════ LA TABLE ════════ -->
+<section id="table">
+  <div class="container">
+    <span class="section-label fade-in">Gastronomie</span>
+    <h2 class="section-title fade-in">La table des <em>Massis</em></h2>
+    <p class="section-intro fade-in">Les repas, c'est sacré. Un mélange de cuisine maison (les matins, les pique-niques, les apéritifs) et de tables soigneusement choisies — du Michelin au refuge de montagne, tous ont une raison d'être ici.</p>
+
+    <!-- Resto grid -->
+    <div class="resto-grid fade-in">
+      <div class="resto-card">
+        <span class="resto-category">⭐ 1 Étoile Michelin · Ortisei</span>
+        <div class="resto-name">Anna Stuben</div>
+        <div class="resto-loc">📍 Ortisei, Val Gardena · Jeudi 9 juillet (soir)</div>
+        <p class="resto-dish">La grande table des Dolomites. Cuisine sud-tyrolienne réinterprétée avec finesse — tout en restant ancrée dans le territoire. <strong>Must-order :</strong> Carpaccio de cerf des Alpes, risotto aux porcini du val Gardena, dessert Kaiserschmarren revisité. Réserver 2 mois à l'avance.</p>
+        <div class="resto-footer">
+          <span class="resto-price">€€€€ · ~160€ pour 5 personnes</span>
+          <span class="resto-resa">🗓️ Réservation obligatoire</span>
+        </div>
+      </div>
+
+      <div class="resto-card">
+        <span class="resto-category">Cuisine Ladine Traditionnelle · Santa Cristina</span>
+        <div class="resto-name">Tubladel</div>
+        <div class="resto-loc">📍 Santa Cristina, Val Gardena · Mardi 7 juillet (soir)</div>
+        <p class="resto-dish">Le meilleur de la cuisine ladine dans une salle chaleureuse en bois sombre. Ici, on mange ce que les gens de la vallée mangent depuis des siècles. <strong>Must-order :</strong> Casunziei (raviolis betterave-ricotta-pavot), Schlutzkrapfen aux épinards, Schmarren aux myrtilles.</p>
+        <div class="resto-footer">
+          <span class="resto-price">€€€ · ~120€ pour 5 personnes</span>
+          <span class="resto-resa">🗓️ Réserver la veille</span>
+        </div>
+      </div>
+
+      <div class="resto-card">
+        <span class="resto-category">Café-Pâtisserie Mythique · Ortisei</span>
+        <div class="resto-name">Café Rino</div>
+        <div class="resto-loc">📍 Ortisei · Petit-déjeuner & Dîner simple</div>
+        <p class="resto-dish">L'institution d'Ortisei. Le dimanche matin du marché, c'est ici. <strong>Le strudel aux pommes</strong> fait maison — la meilleure version de toute la vallée. Terrasse sur la place principale. Pour le dîner du dernier soir à Val Gardena : simple, détendu, parfait.</p>
+        <div class="resto-footer">
+          <span class="resto-price">€€ · ~70€ pour 5 personnes</span>
+          <span class="resto-resa">🗓️ Sans réservation</span>
+        </div>
+      </div>
+
+      <div class="resto-card">
+        <span class="resto-category">Refuge d'Altitude · Val di Funes</span>
+        <div class="resto-name">Rifugio Adolf Munkel</div>
+        <div class="resto-loc">📍 Val di Funes · Mardi midi · Vue Odle directe</div>
+        <p class="resto-dish">Le déjeuner d'altitude avec les Odle en face — certains repas valent pour le décor autant que pour l'assiette. <strong>Must-order :</strong> Knödel maison (speck ou fromage), soupe de porcini, Tiroler Gröstl pour les grands appétits post-randonnée.</p>
+        <div class="resto-footer">
+          <span class="resto-price">€€ · ~90€ pour 5 personnes</span>
+          <span class="resto-resa">🗓️ Arriver avant midi en juillet</span>
+        </div>
+      </div>
+
+      <div class="resto-card">
+        <span class="resto-category">Fruits de Mer · Rovinj</span>
+        <div class="resto-name">Konoba Morgan</div>
+        <div class="resto-loc">📍 Rovinj, Istrie · Semaine 3</div>
+        <p class="resto-dish">La table de Rovinj par excellence. Pêche du jour — ce matin encore dans l'Adriatique. Vue sur la mer, terrasse intime, service familial. <strong>Must-order :</strong> Branzino grillé à la plancha, poulpe à la dalmate, buzara de moules. Le vin local en carafe.</p>
+        <div class="resto-footer">
+          <span class="resto-price">€€€ · ~130€ pour 5 personnes</span>
+          <span class="resto-resa">🗓️ Réserver en avance</span>
+        </div>
+      </div>
+
+      <div class="resto-card" style="background:linear-gradient(135deg,#FFF8F0,#FFF3E8);border-color:#E8D5B0;">
+        <span class="resto-category" style="color:#8B6914;">Philosophie des repas Massis</span>
+        <div class="resto-name" style="font-size:1.2rem;">Cuisine maison & Marchés</div>
+        <div class="resto-loc">📍 Chaque chalet · Chaque matin</div>
+        <p class="resto-dish" style="font-style:italic;color:#666;">Le café du matin d'Anne-Sophie sur la terrasse. Les pique-niques préparés la veille avec les achats du marché. Les dîners improvisés avec le speck local, le fromage de malga, le pain de seigle. Ces repas-là comptent autant que les étoilés — ils sont le cœur du voyage.</p>
+        <div class="resto-footer">
+          <span class="resto-price" style="color:#8B6914;">Marchés locaux chaque matin</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════════════════ POUR CHACUN ════ -->
+<section id="pour-chacun">
+  <div class="container">
+    <span class="section-label fade-in">Personnalisé</span>
+    <h2 class="section-title fade-in">Pour chaque <em>Massis</em></h2>
+    <p class="section-intro fade-in" style="margin-bottom:3rem;">Cinq personnalités, cinq façons d'habiter ce voyage. Ce programme est fait pour vous cinq — pas pour un touriste générique.</p>
+
+    <div class="family-grid fade-in">
+
+      <!-- Guillaume -->
+      <div class="family-card">
+        <div class="family-header" style="background:linear-gradient(135deg,#1B3A2D,#2D5A45);">
+          <span class="family-emoji">🧗</span>
+          <div class="family-name">Guillaume</div>
+          <div class="family-role">L'organisateur · Le guide</div>
+        </div>
+        <div class="family-body">
+          <ul>
+            <li>Via ferrata Stevia avec Gustave — l'engagement physique, la verticalité</li>
+            <li>Routes de montagne — repérer les sentiers, anticiper la météo, lire le terrain</li>
+            <li>Guide ornithologique non-officiel de Gustave (même si tu fais semblant de ne pas t'y connaître)</li>
+            <li>Tennis en soirée — les matchs famille après les journées d'altitude</li>
+            <li>Anna Stuben : la grande table, méritée après une semaine de montagne</li>
+            <li>Gérer la logistique avec la précision d'un Massis</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Anne-Sophie -->
+      <div class="family-card">
+        <div class="family-header" style="background:linear-gradient(135deg,#E07A5F,#c4614a);">
+          <span class="family-emoji">☕</span>
+          <div class="family-name">Anne-Sophie</div>
+          <div class="family-role">Le cœur · La carte</div>
+        </div>
+        <div class="family-body">
+          <ul>
+            <li>Le café du matin sur la terrasse — seule, avant que tout le monde se réveille, avec les Odle en face</li>
+            <li>Les marchés locaux : producteurs ladins, fromages de malga, épiceries fines tyroliennes</li>
+            <li>La carte topographique sur la table du soir — comprendre où on est, d'où on vient, où on va</li>
+            <li>Randonnées panoramiques sans engagement vertical — tous les panoramas, aucun vertige forcé</li>
+            <li>Rovinj : les ruelles de la vieille ville, les boutiques d'artisans, le port au lever du soleil</li>
+            <li>L'enrosadira depuis la terrasse — ce moment que personne ne photographie vraiment, qu'on ressent</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Edgar -->
+      <div class="family-card">
+        <div class="family-header" style="background:linear-gradient(135deg,#0096C7,#0077A8);">
+          <span class="family-emoji">🚴</span>
+          <div class="family-name">Edgar</div>
+          <div class="family-role">L'athlète · 11 ans</div>
+        </div>
+        <div class="family-body">
+          <ul>
+            <li>Vélos électriques : être le plus rapide sur la piste cyclable du Val Gardena</li>
+            <li>Tennis chaque soir — les matchs contre papa qui deviennent de plus en plus serrés</li>
+            <li>Via ferrata avec le groupe — l'adrénaline des passages engagés</li>
+            <li>Sports nautiques à Rovinj : kayak, paddle, nage dans l'Adriatique</li>
+            <li>Les Tre Cime : la rando la plus épique, les photos les plus dingues</li>
+            <li>Ne plus entendre parler d'oiseaux 24h/24 (on a négocié avec Gustave)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Judith -->
+      <div class="family-card">
+        <div class="family-header" style="background:linear-gradient(135deg,#C9A84C,#a8892f);">
+          <span class="family-emoji">⚡</span>
+          <div class="family-name">Judith</div>
+          <div class="family-role">L'énergie · 7 ans</div>
+        </div>
+        <div class="family-body">
+          <ul>
+            <li>Adolf Munkel Weg : sentier parfait pour son niveau, panorama des Odle en récompense</li>
+            <li>Alpe di Siusi : courir dans les prairies fleuries, elle sera la première en haut</li>
+            <li>Premiers équipements de via ferrata — l'initiation avec papa et le guide</li>
+            <li>Plage à Rovinj : nager, plonger, construire des châteaux de sable sur les plages dalmates</li>
+            <li>Les barques du Lago di Braies — pagayer sur le lac avec les sommets en reflet</li>
+            <li>Pique-niques : elle choisit toujours la place parfaite</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Gustave — Special card spanning 2 columns -->
+      <div class="family-card gustave-card" style="grid-column:span 1;">
+        <div class="family-header" style="background:linear-gradient(135deg,#1B3A2D,#0f2218);">
+          <span class="family-emoji">🔭</span>
+          <div class="family-name">Gustave</div>
+          <div class="family-role">Ornithologue expert · 13 ans · eBird</div>
+        </div>
+        <div class="family-body" style="background:linear-gradient(180deg,#1B3A2D,#152e22);padding:1.5rem;">
+          <p style="color:rgba(255,255,255,0.7);font-size:0.8rem;margin-bottom:1rem;line-height:1.6;">10 espèces cibles · Jumelles indispensables · Carnet eBird à compléter</p>
+          <div class="bird-list">
+            <div class="bird-item">
+              <span class="bird-num">1</span>
+              <div class="bird-names">Gypaète barbu<em>Gypaetus barbatus · Seceda, crêtes, Fanes-Sennes</em></div>
+            </div>
+            <div class="bird-item">
+              <span class="bird-num">2</span>
+              <div class="bird-names">Tichodrome échelette<em>Tichodroma muraria · Parois Odle, Val di Funes</em></div>
+            </div>
+            <div class="bird-item">
+              <span class="bird-num">3</span>
+              <div class="bird-names">Lagopède alpin<em>Lagopus muta · Zones rocheuses &gt;2200m</em></div>
+            </div>
+            <div class="bird-item">
+              <span class="bird-num">4</span>
+              <div class="bird-names">Venturon montagnard<em>Serinus citrinella · Forêts de pins</em></div>
+            </div>
+            <div class="bird-item">
+              <span class="bird-num">5</span>
+              <div class="bird-names">Chocard à bec jaune<em>Pyrrhocorax graculus · Plateaux d'altitude</em></div>
+            </div>
+            <div class="bird-item">
+              <span class="bird-num">6</span>
+              <div class="bird-names">Faucon pèlerin<em>Falco peregrinus · Parois rocheuses</em></div>
+            </div>
+            <div class="bird-item">
+              <span class="bird-num">7</span>
+              <div class="bird-names">Aigle royal<em>Aquila chrysaetos · Parc Puez-Odle, matins</em></div>
+            </div>
+            <div class="bird-item">
+              <span class="bird-num">8</span>
+              <div class="bird-names">Pic tridactyle<em>Picoides tridactylus · Vieilles forêts de mélèzes</em></div>
+            </div>
+            <div class="bird-item">
+              <span class="bird-num">9</span>
+              <div class="bird-names">Merle à plastron<em>Turdus torquatus · Lisières alpines 1800-2200m</em></div>
+            </div>
+            <div class="bird-item">
+              <span class="bird-num">10</span>
+              <div class="bird-names">Grand Tétras<em>Tetrao urogallus · Forêts Haute Pusteria · Aube</em></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════════════════ BUDGET ══════════ -->
+<section id="budget">
+  <div class="container">
+    <span class="section-label fade-in">Finances</span>
+    <h2 class="section-title fade-in" style="color:#fff;">Le budget <em style="color:var(--gold);">du voyage</em></h2>
+    <div class="budget-layout fade-in">
+      <div>
+        <table class="budget-table">
+          <thead>
+            <tr>
+              <th>Poste</th>
+              <th>Détail</th>
+              <th>Fourchette</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="budget-cat">🏠 Hébergements</div>
+                <div class="budget-sub">3 semaines · 3 destinations</div>
+              </td>
+              <td><span style="font-size:0.82rem;color:rgba(255,255,255,0.6);">Chalet S1 + Chalet S2 + Villa S3</span></td>
+              <td class="budget-range">3 800 – 4 400€</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="budget-cat">🍽️ Restaurants</div>
+                <div class="budget-sub">Tables sélectionnées · Refuges · Sinner</div>
+              </td>
+              <td><span style="font-size:0.82rem;color:rgba(255,255,255,0.6);">Anna Stuben + Tubladel + Talschlusshütte + Konoba Morgan + refuges</span></td>
+              <td class="budget-range">900 – 1 100€</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="budget-cat">🚗 Transport</div>
+                <div class="budget-sub">Carburant · Autoroutes · Téléphériques</div>
+              </td>
+              <td><span style="font-size:0.82rem;color:rgba(255,255,255,0.6);">~1 500km · Péages A/R · Téléphériques familles</span></td>
+              <td class="budget-range">600 – 750€</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="budget-cat">🥾 Activités</div>
+                <div class="budget-sub">Guide via ferrata · Vélos · Sports</div>
+              </td>
+              <td><span style="font-size:0.82rem;color:rgba(255,255,255,0.6);">Guide montagne · Location vélos · Tennis · Sports nautiques Rovinj</span></td>
+              <td class="budget-range">700 – 900€</td>
+            </tr>
+            <tr>
+              <td>
+                <div class="budget-cat">🛒 Courses & Divers</div>
+                <div class="budget-sub">Marchés · Épicerie · Imprévus</div>
+              </td>
+              <td><span style="font-size:0.82rem;color:rgba(255,255,255,0.6);">Courses hebdomadaires · Marchés locaux · Buffer imprévus</span></td>
+              <td class="budget-range">1 000 – 1 200€</td>
+            </tr>
+            <tr class="budget-total-row">
+              <td>
+                <div class="budget-cat" style="font-size:1.1rem;">TOTAL</div>
+              </td>
+              <td><span style="font-size:0.82rem;color:rgba(255,255,255,0.6);">5 personnes · 21 nuits · 3 semaines</span></td>
+              <td class="budget-range" style="font-size:1.5rem;">8 000 – 9 350€</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="budget-sidebar">
+        <div class="budget-total-card">
+          <div class="big">~8 500€</div>
+          <div class="sub">Budget total estimé pour 5 personnes</div>
+          <div class="budget-ppjour">≈ 81€ / personne / jour &nbsp;·&nbsp; 170€ / jour famille</div>
+        </div>
+        <div class="budget-note">
+          <h4>Qualité non négociable</h4>
+          <p>Investir là où ça compte : l'hébergement (vous y passez chaque soir), les deux ou trois grandes tables (les souvenirs gastronomiques), et le guide pour la via ferrata (la sécurité). Sur les pique-niques et les petits-déjeuners, vous vous débrouillez mieux que n'importe quel restaurant.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════════════════ FOOTER ══════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-logo">Massis · Dolomites · Été 2026</div>
+    <div class="footer-dates">4 juillet → 27 juillet 2026</div>
+    <div class="footer-heart">Planifié avec <span>♥</span> pour Anne-Sophie</div>
+    <p style="margin-top:1.5rem;font-size:0.75rem;opacity:0.4;">Guillaume · Anne-Sophie · Gustave · Edgar · Judith</p>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ── NAVBAR SCROLL ──
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 60) navbar.classList.add('scrolled');
+  else navbar.classList.remove('scrolled');
+});
+
+// ── INTERSECTION OBSERVER (fade-in) ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ── ACCORDION ──
+function toggleAcc(btn) {
+  const item = btn.closest('.accordion-item');
+  const content = item.querySelector('.accordion-content');
+  const inner = item.querySelector('.accordion-inner');
+  const isOpen = btn.classList.contains('active');
+  // Close all
+  document.querySelectorAll('.accordion-btn.active').forEach(b => {
+    b.classList.remove('active');
+    b.closest('.accordion-item').querySelector('.accordion-content').style.maxHeight = '0';
+  });
+  if (!isOpen) {
+    btn.classList.add('active');
+    content.style.maxHeight = inner.scrollHeight + 40 + 'px';
+  }
+}
+
+// ── TABS ──
+function switchTab(btn, id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+// ── LEAFLET MAP ──
+const map = L.map('map', { zoomControl: true, scrollWheelZoom: false }).setView([46.2, 10.5], 5);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© OpenStreetMap © CARTO',
+  maxZoom: 14
+}).addTo(map);
+
+function makeIcon(color) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:18px;height:18px;border-radius:50%;background:${color};border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);"></div>`,
+    iconSize: [18,18], iconAnchor: [9,9], popupAnchor: [0,-12]
+  });
+}
+
+const stops = [
+  { latlng: [48.8566, 2.3522], color: '#4A90D9', name: 'Paris', popup: '<div class="popup-dest">Paris</div><div class="popup-dates">Départ le 4 juillet 2026</div>' },
+  { latlng: [45.7369, 7.3206], color: '#9B59B6', name: 'Aoste', popup: '<div class="popup-dest">Aoste</div><div class="popup-dates">4 → 5 juillet · 1 nuit de transit</div><div class="popup-nights">780 km depuis Paris · 9h</div>' },
+  { latlng: [46.5762, 11.6731], color: '#2D5A45', name: 'Val Gardena / Ortisei', popup: '<div class="popup-dest">Val Gardena · Ortisei</div><div class="popup-dates">5 → 13 juillet · <span class="popup-nights">8 nuits</span></div><div style="font-size:0.78rem;color:#666;margin-top:4px;">Dolomites UNESCO · Seceda · Alpe di Siusi</div>' },
+  { latlng: [46.7316, 12.2819], color: '#1B3A2D', name: 'San Candido', popup: '<div class="popup-dest">San Candido · Sesto</div><div class="popup-dates">13 → 19 juillet · <span class="popup-nights">6 nuits</span></div><div style="font-size:0.78rem;color:#666;margin-top:4px;">Tre Cime · Lago di Braies · Talschlusshütte</div>' },
+  { latlng: [45.0804, 13.6387], color: '#0096C7', name: 'Rovinj', popup: '<div class="popup-dest">Rovinj · Istrie</div><div class="popup-dates">19 → 26 juillet · <span class="popup-nights">7 nuits</span></div><div style="font-size:0.78rem;color:#666;margin-top:4px;">Adriatique · Vieille ville vénitienne · Mer turquoise</div>' }
+];
+
+stops.forEach(s => {
+  L.marker(s.latlng, { icon: makeIcon(s.color) })
+    .addTo(map)
+    .bindPopup(s.popup, { maxWidth: 220 });
+});
+
+// Route polyline dashed
+const routeCoords = stops.map(s => s.latlng);
+L.polyline(routeCoords, {
+  color: '#B5A08A', weight: 2, dashArray: '8, 6', opacity: 0.7
+}).addTo(map);
+
+map.fitBounds(L.latLngBounds(routeCoords), { padding: [40, 40] });
+</script>
+</body>
+</html>
